@@ -1,0 +1,312 @@
+<!doctype html>
+<html lang="vi"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#2a1030">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Tarot">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="icon" href="icon-192.png">
+<style>html,body{margin:0;min-height:100%}[hidden]{display:none!important}:root{padding-block:env(safe-area-inset-top) env(safe-area-inset-bottom)}</style>
+<title>Bói Bài Tarot</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,700;1,500&family=Be+Vietnam+Pro:wght@300;400;600&display=swap">
+<style>
+/* Layout: khăn trải bài ở giữa: chọn kiểu trải -> xoè bài -> ô đặt lá -> lời giải */
+:root{--cloth:#2a1030;--cloth2:#3b1844;--gold:#d9b46a;--ink:#f3e8d8;--muted:#bba6bf;--paper:#efe2c6;--paperink:#2a1030;--red:#a23b2c;
+--disp:"Cormorant Garamond",Georgia,serif;--body:"Be Vietnam Pro",system-ui,sans-serif;color-scheme:dark}
+body{background:radial-gradient(ellipse at 50% 0,var(--cloth2),var(--cloth) 70%) var(--cloth);color:var(--ink);font:300 15px/1.65 var(--body);min-height:100%}
+main{max-width:880px;margin:0 auto;padding-block:32px 56px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));display:flex;flex-direction:column;gap:28px}
+header,.controls,#table{text-align:center}
+h1{font:700 clamp(40px,9vw,64px)/1.05 var(--disp);color:var(--gold);margin:0}
+h3{font:600 14px var(--body);color:var(--gold);margin:6px 0 -4px}
+h2{font:700 28px/1.2 var(--disp);color:var(--gold);margin:0}
+p{margin:0}
+header p,.hint{color:var(--muted)}
+.controls{display:flex;flex-direction:column;gap:14px;align-items:center}
+.spreads{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+button{font:400 14px var(--body);cursor:pointer;color:var(--ink);background:none;border:1px solid #d9b46a66;border-radius:3px;padding:9px 16px}
+button:hover{border-color:var(--gold)}
+button[aria-pressed="true"],.primary{background:var(--gold);border-color:var(--gold);color:var(--paperink);font-weight:600}
+button:focus-visible,input:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+input{width:100%;max-width:460px;box-sizing:border-box;font:300 15px var(--body);color:var(--ink);background:#0003;border:0;border-bottom:1px solid var(--gold);padding:10px;text-align:center}
+input::placeholder{color:var(--muted)}
+#slots{display:flex;justify-content:center;gap:clamp(8px,3vw,28px);margin-top:12px}
+.slot{width:min(170px,29vw);display:flex;flex-direction:column;gap:8px}
+.slot b{font:italic 500 18px/1.2 var(--disp);color:var(--gold);min-height:2.4em;display:flex;align-items:end;justify-content:center}
+.card{aspect-ratio:3/5;perspective:900px}
+.empty{height:100%;box-sizing:border-box;border:1px dashed #d9b46a66;border-radius:8px}
+.inner{position:relative;width:100%;height:100%;transform-style:preserve-3d;transition:transform .8s}
+.inner.flip{transform:rotateY(180deg)}
+.face,.back{position:absolute;inset:0;border-radius:8px;backface-visibility:hidden;-webkit-backface-visibility:hidden}
+.back,.pick{background:repeating-linear-gradient(45deg,#0000 0 5px,#d9b46a33 5px 6px),repeating-linear-gradient(-45deg,#0000 0 5px,#d9b46a33 5px 6px),#1c0a24;border:1px solid var(--gold);box-shadow:inset 0 0 0 3px #1c0a24,inset 0 0 0 4px #d9b46a88}
+.face{transform:rotateY(180deg);background:var(--paper);color:var(--paperink);border:1px solid var(--gold);box-shadow:0 8px 22px #0007;overflow:hidden}
+.art{height:100%;box-sizing:border-box;padding:6% 5%;display:flex;flex-direction:column;justify-content:space-between;align-items:center;font-family:var(--disp);font-weight:700;line-height:1.1}
+.art.rev{transform:rotate(180deg)}
+.art svg{width:82%;fill:none;stroke:var(--paperink);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.art span{font-size:clamp(12px,3.2vw,19px)}
+.art .num{color:var(--red)}
+#fan{display:grid;grid-template-columns:repeat(auto-fill,minmax(28px,1fr));gap:12px 5px;margin-top:22px}
+.pick{aspect-ratio:3/5;padding:0;border-radius:4px;min-width:0;transition:transform .15s}
+.pick:hover{transform:translateY(-8px)}
+.pick:disabled{visibility:hidden}
+#reading{display:flex;flex-direction:column;gap:26px}
+article{border-top:1px solid #d9b46a55;padding-top:18px;display:flex;flex-direction:column;gap:8px;max-width:65ch;width:100%;margin:0 auto}
+article small{color:var(--muted);font-size:13px}
+footer{text-align:center;color:var(--muted);font-size:12.5px}
+@media (prefers-reduced-motion:reduce){.inner,.pick{transition:none}}
+</style>
+</head><body>
+<main>
+<header><h1>Bói Bài Tarot</h1><p>Hít thở chậm, nghĩ về điều bạn muốn hỏi, rồi để tay chọn lá bài.</p></header>
+<section class="controls">
+  <div class="spreads" id="spreads"></div>
+  <input id="q" maxlength="140" placeholder="Câu hỏi của bạn (không bắt buộc)" aria-label="Câu hỏi của bạn">
+  <button class="primary" id="shuffle">Xáo lại bài</button>
+</section>
+<section id="table">
+  <p class="hint" id="hint" aria-live="polite"></p>
+  <div id="slots"></div>
+  <div id="fan"></div>
+</section>
+<section id="reading"></section>
+<footer>Bộ 78 lá: 22 Ẩn Chính và 56 Ẩn Phụ. Tarot để chiêm nghiệm và giải trí, không thay cho lời khuyên y tế, pháp lý hay tài chính.</footer>
+</main>
+<script>
+const c=(x,y,r)=>`<circle cx="${x}" cy="${y}" r="${r}"/>`, p=d=>`<path d="${d}"/>`;
+const star=(x,y,R,r,n)=>p("M"+Array.from({length:n*2},(_,i)=>{const a=Math.PI*i/n-Math.PI/2,d=i%2?r:R;return (x+d*Math.cos(a)).toFixed(1)+" "+(y+d*Math.sin(a)).toFixed(1)}).join("L")+"Z");
+const rays=(n,a,b)=>p(Array.from({length:n},(_,i)=>{const t=2*Math.PI*i/n,C=Math.cos(t),S=Math.sin(t);return `M${50+a*C} ${50+a*S}L${50+b*C} ${50+b*S}`}).join(""));
+// [số, tên, tên Việt, từ khoá, xuôi, ngược, lời khuyên, hình]
+const D=[
+["0","The Fool","Chàng Khờ","khởi đầu, tự do, tin tưởng","Một hành trình mới đang mở ra. Bạn chưa biết hết mọi thứ, và điều đó ổn.","Sự bốc đồng hoặc nỗi sợ đang làm bạn bước hụt hay đứng yên.","Cứ bước đi, nhưng nhìn xuống chân một lần.",p("M10 78H55L62 95M30 70L40 30L55 48")+c(40,22,7)+c(76,20,10)],
+["I","The Magician","Nhà Ảo Thuật","ý chí, kỹ năng, hành động","Bạn đã có đủ công cụ trong tay. Đây là lúc biến ý định thành việc thật.","Tài năng đang bị phân tán, hoặc có lời nói khéo che giấu sự thật.","Chọn một việc và làm cho xong.",p("M50 40C38 22 18 40 32 46C40 49 45 44 50 40C62 22 82 40 68 46C60 49 55 44 50 40M50 52V92M25 92H75")],
+["II","The High Priestess","Nữ Tư Tế","trực giác, bí ẩn, tĩnh lặng","Câu trả lời nằm bên trong. Có điều chưa lộ ra, hãy lắng nghe thêm.","Bạn đang gạt đi linh cảm, hoặc có bí mật gây rối.","Chậm lại và tin cảm giác đầu tiên.",p("M20 15V88M80 15V88M12 88H88M62 30A18 18 0 1 0 62 66A24 24 0 0 1 62 30")],
+["III","The Empress","Hoàng Hậu","nuôi dưỡng, sung túc, sáng tạo","Mùa sinh sôi. Điều bạn chăm chút đang lớn lên và cho quả.","Bạn lo cho người khác đến cạn mình, hoặc sáng tạo bị tắc.","Chăm sóc bản thân như chăm một khu vườn.",c(50,38,22)+p("M50 60V92M34 76H66")],
+["IV","The Emperor","Hoàng Đế","trật tự, quyền lực, nền tảng","Kỷ luật và kế hoạch rõ ràng giúp bạn làm chủ tình hình.","Kiểm soát quá mức, cứng nhắc, hoặc thiếu người cầm lái.","Đặt ra ranh giới và giữ nó.",p("M20 70L14 28L34 48L50 18L66 48L86 28L80 70ZM20 82H80")],
+["V","The Hierophant","Giáo Hoàng","truyền thống, học hỏi, niềm tin","Một người thầy hoặc con đường đã được kiểm chứng sẽ giúp bạn.","Bạn đang muốn phá khuôn và tự tìm lối riêng.","Hỏi người đi trước, rồi tự quyết.",p("M50 10V92M38 24H62M30 42H70M22 60H78")],
+["VI","The Lovers","Đôi Tình Nhân","tình yêu, hoà hợp, lựa chọn","Một kết nối chân thành, hoặc lựa chọn cần làm bằng cả trái tim.","Lệch pha, giá trị mâu thuẫn, hoặc đang né quyết định.","Chọn điều đúng với con người thật của bạn.",p("M50 86C10 58 14 22 34 22C44 22 50 32 50 38C50 32 56 22 66 22C86 22 90 58 50 86Z")],
+["VII","The Chariot","Cỗ Xe","quyết tâm, tiến lên, chiến thắng","Giữ vững tay lái, bạn sẽ vượt qua trở ngại.","Mất phương hướng hoặc cố ép mọi thứ theo ý mình.","Biết mình đi đâu trước khi tăng tốc.",p("M22 30H78L70 62H30ZM50 8V30")+c(30,76,12)+c(70,76,12)],
+["VIII","Strength","Sức Mạnh","can đảm, kiên nhẫn, dịu dàng","Sự mềm mỏng bền bỉ mạnh hơn sức ép. Bạn đủ sức.","Tự nghi ngờ hoặc để cảm xúc lấn át.","Nhẹ nhàng với chính mình trước.",c(50,52,18)+rays(14,24,40)],
+["IX","The Hermit","Ẩn Sĩ","suy ngẫm, cô tịch, soi đường","Một khoảng lùi giúp bạn nhìn ra điều quan trọng.","Thu mình quá lâu, hoặc sợ ở một mình.","Dành một buổi tối yên tĩnh cho mình.",p("M50 10V24M32 24H68L76 76H24ZM28 88H72")+star(50,52,15,6,6)],
+["X","Wheel of Fortune","Bánh Xe Số Phận","vận may, chu kỳ, bước ngoặt","Vòng quay đang đổi chiều. Cơ hội đến, hãy sẵn sàng.","Một giai đoạn trắc trở hoặc kiểu lặp lại cũ. Nó cũng sẽ qua.","Nắm lấy phần bạn điều khiển được.",c(50,50,40)+c(50,50,10)+rays(8,10,40)],
+["XI","Justice","Công Lý","công bằng, sự thật, nhân quả","Sự rõ ràng và trung thực sẽ đem lại kết quả xứng đáng.","Thiên lệch, bất công, hoặc chưa chịu nhận phần trách nhiệm.","Xét cả hai phía trước khi kết luận.",p("M50 14V86M30 86H70M18 26H82M18 26L8 54H28ZM82 26L72 54H92Z")],
+["XII","The Hanged Man","Người Treo Ngược","buông bỏ, góc nhìn mới, chờ đợi","Tạm dừng không phải thua. Đổi góc nhìn sẽ thấy lối.","Trì hoãn vô ích hoặc hy sinh không ai cần.","Thả lỏng điều bạn đang nắm quá chặt.",p("M14 14H86M50 14V38L36 56M50 38V68M50 68L38 56")+c(50,80,10)],
+["XIII","Death","Chuyển Hoá","kết thúc, thay đổi, tái sinh","Một chương khép lại để chương khác bắt đầu. Đây là lá của đổi thay, không phải điềm xấu.","Bạn đang níu cái cũ nên cái mới chưa vào được.","Cho phép mình nói lời tạm biệt.",p("M10 72H90M26 72A24 24 0 0 1 74 72M50 34V20M24 46L15 37M76 46L85 37M22 84H78")],
+["XIV","Temperance","Điều Độ","cân bằng, hoà trộn, chữa lành","Đi chậm và đều. Mọi thứ đang tìm được nhịp.","Quá đà, mất cân bằng, hoặc nóng vội.","Bớt một chút ở nơi đang quá nhiều.",p("M12 22H42L37 46H17ZM58 62H88L83 86H63ZM38 28C70 28 72 40 72 60")],
+["XV","The Devil","Ác Quỷ","ràng buộc, cám dỗ, thói quen","Có thứ đang trói bạn, và sợi xích lỏng hơn bạn tưởng.","Bạn bắt đầu nhận ra và gỡ mình khỏi sự lệ thuộc.","Gọi đúng tên điều đang giữ bạn lại.",c(34,62,18)+c(66,62,18)+p("M30 38L18 10M70 38L82 10")],
+["XVI","The Tower","Toà Tháp","biến động, thức tỉnh, sụp đổ","Một cú đổi bất ngờ phá đi nền móng không vững.","Bạn né được cú sốc, hoặc đang trì hoãn thay đổi tất yếu.","Giữ điều cốt lõi, để phần còn lại rơi.",p("M34 90V36H66V90M30 36V24H40V30H46V24H54V30H60V24H70V36M88 6L70 20H82L66 34M18 90H82")],
+["XVII","The Star","Ngôi Sao","hy vọng, cảm hứng, bình yên","Sau giông bão là trời trong. Hãy tin vào điều bạn mong.","Nản lòng, mất niềm tin tạm thời.","Làm một việc nhỏ nuôi hy vọng.",star(50,44,36,13,8)+p("M16 88Q28 80 40 88T64 88T88 88")],
+["XVIII","The Moon","Mặt Trăng","mơ hồ, tiềm thức, nỗi sợ","Mọi thứ chưa như vẻ ngoài. Đừng vội tin điều thấy trong sương.","Sương đang tan, sự thật dần rõ.","Chờ sáng ra rồi hãy quyết.",p("M62 12A34 34 0 1 0 62 76A28 28 0 0 1 62 12M24 92L30 82M50 94V84M76 92L70 82")],
+["XIX","The Sun","Mặt Trời","niềm vui, thành công, rạng rỡ","Một giai đoạn sáng sủa, ấm áp. Công sức được nhìn thấy.","Niềm vui bị che một phần, hoặc lạc quan quá mức.","Chia sẻ niềm vui, nó sẽ lớn thêm.",c(50,50,20)+rays(12,27,44)],
+["XX","Judgement","Phán Xét","tỉnh ngộ, tiếng gọi, tha thứ","Đến lúc nhìn lại và đáp lời điều bạn thực sự muốn.","Tự phán xét khắt khe hoặc lờ đi tiếng gọi.","Tha thứ cho chuyện cũ để đi tiếp.",p("M14 60L68 34V82L14 68ZM68 34L86 24V92L68 82M30 40L24 24M46 32L44 14")],
+["XXI","The World","Thế Giới","hoàn thành, trọn vẹn, mở rộng","Một vòng tròn khép lại viên mãn. Bạn đã đi được đến đích.","Còn một chút dang dở trước khi sang trang.","Hoàn tất việc cuối rồi hãy ăn mừng.",'<ellipse cx="50" cy="50" rx="30" ry="42"/>'+c(50,50,14)+p("M36 50H64M50 36V64")]
+];
+// Ẩn Phụ: [chất, bậc, tên Việt, tên Anh, từ khoá, xuôi, ngược, lời khuyên]
+const SUIT=[
+ p("M-3 12L1 -12M3 12L7 -11M1 -12L7 -11M-3 12L3 12M0 -4L-6 -9"),
+ p("M-10 -11H10C10 3 -10 3 -10 -11M0 0V10M-7 11H7"),
+ p("M0 -13L3 -8V5H-3V-8ZM-8 5H8M0 5V13"),
+ c(0,0,12)+star(0,0,9,4,5)];
+const PIPS=[[[50,50]],[[50,28],[50,72]],[[50,20],[50,50],[50,80]],[[30,28],[70,28],[30,72],[70,72]],[[28,22],[72,22],[50,50],[28,78],[72,78]],
+ [[30,20],[70,20],[30,50],[70,50],[30,80],[70,80]],[[28,18],[72,18],[50,34],[28,50],[72,50],[28,82],[72,82]],
+ [[30,14],[70,14],[30,38],[70,38],[30,62],[70,62],[30,86],[70,86]],[[22,20],[50,20],[78,20],[22,50],[50,50],[78,50],[22,80],[50,80],[78,80]],
+ [[30,12],[70,12],[50,25],[30,38],[70,38],[30,62],[70,62],[50,75],[30,88],[70,88]]];
+const COURT=[c(50,18,8),p("M32 24L68 14L56 8M32 24L44 28"),p("M30 28L34 8L50 20L66 8L70 28Z")+c(50,6,3),p("M26 28L22 6L38 18L50 2L62 18L78 6L74 28Z")];
+const at=(s,x,y,k)=>`<g transform="translate(${x} ${y}) scale(${k})">${SUIT[s]}</g>`;
+const R=["I","II","III","IV","V","VI","VII","VIII","IX","X","P","N","Q","K"];
+const M=[[0,0,"Át Gậy","Ace of Wands","cảm hứng, khởi động, nhiệt huyết","Một ý tưởng hay dự án mới đang bùng lên.","Hứng khởi bị nghẽn, bắt đầu mãi chưa được.","Làm bước đầu tiên ngay khi còn nóng."],
+[0,1,"Hai Gậy","Two of Wands","kế hoạch, tầm nhìn, lựa chọn","Bạn đang đứng trước đường xa và cân nhắc hướng đi.","Ngại rời vùng quen, kế hoạch còn mơ hồ.","Vẽ ra bản đồ rồi chọn một hướng."],
+[0,2,"Ba Gậy","Three of Wands","mở rộng, chờ kết quả, triển vọng","Nỗ lực ban đầu bắt đầu mở cửa xa hơn.","Chậm trễ hoặc kỳ vọng chưa khớp thực tế.","Nhìn rộng hơn và chuẩn bị cho đợt tiếp theo."],
+[0,3,"Bốn Gậy","Four of Wands","ăn mừng, sum họp, ổn định","Một cột mốc vui, có nơi chốn và người để chia sẻ.","Không khí trong nhà hay nhóm chưa thật yên.","Dừng lại ghi nhận điều đã đạt."],
+[0,4,"Năm Gậy","Five of Wands","cạnh tranh, va chạm, tranh luận","Nhiều ý kiến đụng nhau, cũng là dịp rèn mình.","Xung đột dịu đi, hoặc bạn đang né nó.","Tranh luận về việc, đừng nhắm vào người."],
+[0,5,"Sáu Gậy","Six of Wands","chiến thắng, công nhận, tự tin","Thành quả của bạn được người khác nhìn thấy.","Thiếu sự ghi nhận hoặc đang quá tự mãn.","Nhận lời khen và cảm ơn người đã giúp."],
+[0,6,"Bảy Gậy","Seven of Wands","giữ lập trường, bảo vệ, bền gan","Bạn có lợi thế, hãy đứng vững trước sức ép.","Đuối sức, muốn bỏ cuộc.","Chọn trận đáng đánh."],
+[0,7,"Tám Gậy","Eight of Wands","tốc độ, tin tức, chuyển động","Mọi việc tăng tốc, tin tức đến nhanh.","Trì hoãn, vội quá nên rối.","Phản hồi sớm nhưng đọc kỹ."],
+[0,8,"Chín Gậy","Nine of Wands","kiên cường, cảnh giác, chặng cuối","Mệt nhưng sắp tới đích, bạn còn đủ sức.","Phòng thủ quá mức hoặc kiệt sức.","Nghỉ một nhịp rồi đi nốt."],
+[0,9,"Mười Gậy","Ten of Wands","gánh nặng, trách nhiệm, quá tải","Bạn đang ôm quá nhiều việc cùng lúc.","Đã đến lúc đặt bớt gánh xuống.","Giao bớt hoặc bỏ một việc."],
+[0,10,"Tiểu Đồng Gậy","Page of Wands","tò mò, tin mới, thử nghiệm","Một lời mời hay ý thích mới đáng khám phá.","Ba phút nhiệt tình, tin chưa chắc.","Thử nhỏ trước."],
+[0,11,"Hiệp Sĩ Gậy","Knight of Wands","phiêu lưu, táo bạo, hành động","Năng lượng mạnh để lao tới điều mình muốn.","Nóng nảy, bỏ dở giữa chừng.","Nhiệt tình đi kèm một kế hoạch."],
+[0,12,"Hoàng Hậu Gậy","Queen of Wands","tự tin, cuốn hút, độc lập","Sự ấm áp và quyết đoán của bạn kéo người khác theo.","Ghen tị, tự ti hoặc đòi hỏi.","Toả sáng theo cách của riêng bạn."],
+[0,13,"Vua Gậy","King of Wands","lãnh đạo, tầm nhìn, bản lĩnh","Đến lúc dẫn dắt và biến tầm nhìn thành hiện thực.","Độc đoán hoặc kỳ vọng quá cao.","Dẫn đường bằng việc làm."],
+[1,0,"Át Cốc","Ace of Cups","cảm xúc mới, yêu thương, mở lòng","Trái tim đầy lên, một tình cảm hay niềm vui chớm nở.","Cảm xúc bị nén, thấy trống rỗng.","Cho phép mình đón nhận."],
+[1,1,"Hai Cốc","Two of Cups","kết đôi, đồng điệu, hợp tác","Hai bên gặp nhau bằng sự tôn trọng.","Hiểu lầm hoặc mất cân bằng cho và nhận.","Nói thật điều mình cần."],
+[1,2,"Ba Cốc","Three of Cups","bạn bè, niềm vui, cộng đồng","Dịp tụ họp, được bạn bè nâng đỡ.","Vui quá đà hoặc có chuyện thị phi.","Hẹn một người bạn lâu chưa gặp."],
+[1,3,"Bốn Cốc","Four of Cups","chán chường, thờ ơ, nhìn lại","Bạn đang bỏ lỡ cơ hội vì mải nghĩ điều chưa vừa ý.","Hứng thú quay lại, sẵn sàng nhận lời.","Ngẩng lên xem ai đang đưa gì cho mình."],
+[1,4,"Năm Cốc","Five of Cups","tiếc nuối, mất mát, buồn","Nỗi buồn là thật, nhưng chưa phải mất hết.","Dần nguôi ngoai và đứng dậy.","Đếm cả những gì còn lại."],
+[1,5,"Sáu Cốc","Six of Cups","hoài niệm, tuổi thơ, tử tế","Người cũ hoặc ký ức đẹp trở lại.","Mắc kẹt trong quá khứ.","Giữ kỷ niệm, sống ở hiện tại."],
+[1,6,"Bảy Cốc","Seven of Cups","ảo tưởng, nhiều lựa chọn, mơ mộng","Nhiều viễn cảnh hấp dẫn nhưng không phải cái nào cũng thật.","Tỉnh táo hơn và chọn được.","Kiểm chứng trước khi tin."],
+[1,7,"Tám Cốc","Eight of Cups","rời đi, tìm ý nghĩa, buông","Bạn sẵn sàng bỏ lại điều không còn nuôi mình.","Lưỡng lự đi hay ở.","Tự hỏi điều gì còn thiếu."],
+[1,8,"Chín Cốc","Nine of Cups","mãn nguyện, ước muốn thành, tận hưởng","Điều bạn mong có nhiều khả năng thành.","Có đủ mà vẫn chưa vui.","Biết ơn và tận hưởng."],
+[1,9,"Mười Cốc","Ten of Cups","hạnh phúc, gia đình, viên mãn","Sự ấm êm bền lâu trong tình cảm.","Rạn nứt hoặc kỳ vọng về mái ấm chưa khớp.","Vun đắp bằng những việc nhỏ."],
+[1,10,"Tiểu Đồng Cốc","Page of Cups","nhạy cảm, tin vui, tưởng tượng","Một lời nhắn dịu dàng hay cảm hứng bất ngờ.","Hay dỗi, mơ nhiều làm ít.","Đón điều bất ngờ bằng sự tò mò."],
+[1,11,"Hiệp Sĩ Cốc","Knight of Cups","lãng mạn, lời mời, theo trái tim","Có người hoặc cơ hội đến đầy chân thành.","Hứa hẹn suông, thất thường.","Xem hành động, đừng chỉ nghe lời."],
+[1,12,"Hoàng Hậu Cốc","Queen of Cups","thấu cảm, chăm sóc, trực giác","Bạn lắng nghe sâu và chữa lành được.","Ngập trong cảm xúc của người khác.","Giữ một khoảng cho riêng mình."],
+[1,13,"Vua Cốc","King of Cups","điềm tĩnh, bao dung, làm chủ cảm xúc","Cảm xúc sâu nhưng vững vàng.","Kìm nén hoặc thao túng bằng tình cảm.","Bình tĩnh rồi hãy đáp."],
+[2,0,"Át Kiếm","Ace of Swords","sáng tỏ, sự thật, đột phá","Đầu óc thông suốt, nhìn ra mấu chốt.","Rối trí hoặc lời nói gây tổn thương.","Nói rõ và nói tử tế."],
+[2,1,"Hai Kiếm","Two of Swords","lưỡng lự, bế tắc, né tránh","Hai lựa chọn khiến bạn đứng yên.","Thông tin lộ ra, buộc phải quyết.","Gỡ khăn bịt mắt, tìm thêm dữ kiện."],
+[2,2,"Ba Kiếm","Three of Swords","đau lòng, chia cắt, sự thật khó nghe","Một nỗi đau cần được thừa nhận.","Vết thương đang lành.","Cứ buồn, và tìm người để nói."],
+[2,3,"Bốn Kiếm","Four of Swords","nghỉ ngơi, hồi phục, tĩnh dưỡng","Tạm lui để lấy lại sức.","Bồn chồn, nghỉ không yên.","Ngủ đủ trước khi quyết việc lớn."],
+[2,4,"Năm Kiếm","Five of Swords","hơn thua, mâu thuẫn, cái giá","Thắng được cãi vã nhưng có thể mất người.","Muốn làm hoà, khép chuyện cũ.","Hỏi xem thắng này có đáng không."],
+[2,5,"Sáu Kiếm","Six of Swords","rời bến, chuyển tiếp, nguôi dần","Bạn đang đi khỏi vùng sóng gió.","Hành trang cũ làm chậm bước.","Đi tiếp, không cần ngoái lại nhiều."],
+[2,6,"Bảy Kiếm","Seven of Swords","mưu mẹo, lén lút, chiến thuật","Cần khôn khéo, và coi chừng điều không minh bạch.","Sự thật bị phát hiện, muốn sửa sai.","Chơi thẳng thắn."],
+[2,7,"Tám Kiếm","Eight of Swords","bó buộc, tự giới hạn, sợ hãi","Bạn thấy mắc kẹt, phần lớn do suy nghĩ.","Tìm ra lối và tự cởi trói.","Thử một việc bạn nghĩ là không thể."],
+[2,8,"Chín Kiếm","Nine of Swords","lo âu, mất ngủ, dằn vặt","Nỗi lo đang phóng to mọi thứ.","Cơn lo dịu xuống, thấy lối ra.","Chia sẻ với người tin cậy."],
+[2,9,"Mười Kiếm","Ten of Swords","chạm đáy, kết thúc, kiệt quệ","Một chuyện đã đến hồi hết, không thể tệ hơn nhiều.","Bắt đầu gượng dậy.","Chấp nhận nó đã xong để làm lại."],
+[2,10,"Tiểu Đồng Kiếm","Page of Swords","quan sát, ham học, tin tức","Để mắt và hỏi nhiều sẽ biết thêm.","Tọc mạch, nói trước nghĩ sau.","Xác minh rồi hãy kể lại."],
+[2,11,"Hiệp Sĩ Kiếm","Knight of Swords","quyết liệt, nhanh trí, xông tới","Hành động mạnh và nhanh theo lý lẽ.","Hấp tấp, gay gắt.","Giảm tốc một chút."],
+[2,12,"Hoàng Hậu Kiếm","Queen of Swords","sắc sảo, thẳng thắn, độc lập","Nhìn rõ, nói thật, giữ ranh giới tốt.","Lạnh lùng hoặc cay nghiệt.","Công tâm mà vẫn ấm áp."],
+[2,13,"Vua Kiếm","King of Swords","lý trí, thẩm quyền, công tâm","Phân tích khách quan sẽ giải được việc.","Cứng nhắc, dùng lý lẽ để áp đảo.","Dựa vào dữ kiện."],
+[3,0,"Át Tiền","Ace of Pentacles","cơ hội, tài lộc, nền móng","Một cơ hội thực tế về tiền bạc hay công việc.","Bỏ lỡ dịp hoặc kế hoạch chưa chắc.","Gieo hạt từ bây giờ."],
+[3,1,"Hai Tiền","Two of Pentacles","xoay xở, cân đối, linh hoạt","Bạn đang tung hứng nhiều việc khá khéo.","Rối lịch, thu chi lệch.","Xếp lại thứ tự ưu tiên."],
+[3,2,"Ba Tiền","Three of Pentacles","hợp tác, tay nghề, học việc","Làm nhóm tốt, kỹ năng được đánh giá.","Phối hợp kém, làm cho có.","Xin góp ý."],
+[3,3,"Bốn Tiền","Four of Pentacles","giữ gìn, an toàn, chặt chẽ","Tích luỹ được và muốn giữ chắc.","Bủn xỉn, hoặc ngược lại là tiêu hoang.","Giữ vừa đủ, mở vừa đủ."],
+[3,4,"Năm Tiền","Five of Pentacles","thiếu thốn, khó khăn, lạc lõng","Giai đoạn chật vật về tiền hoặc tinh thần.","Tình hình khá dần, có người giúp.","Đừng ngại nhờ."],
+[3,5,"Sáu Tiền","Six of Pentacles","cho và nhận, hào phóng, hỗ trợ","Sự giúp đỡ đến, hoặc bạn đủ sức giúp.","Cho đi có điều kiện, nợ nần.","Rõ ràng chuyện tiền với người thân."],
+[3,6,"Bảy Tiền","Seven of Pentacles","chờ đợi, đầu tư, đánh giá","Công sức cần thời gian mới cho quả.","Nóng ruột, đổ công sai chỗ.","Xem lại rồi chăm tiếp."],
+[3,7,"Tám Tiền","Eight of Pentacles","chăm chỉ, rèn nghề, tỉ mỉ","Làm đều tay sẽ giỏi lên rõ.","Làm máy móc, chán việc.","Trau chuốt một kỹ năng."],
+[3,8,"Chín Tiền","Nine of Pentacles","tự chủ, thành quả, hưởng thụ","Bạn hưởng được trái ngọt do chính mình làm ra.","Phụ thuộc hoặc chi tiêu để che nỗi trống.","Tự thưởng một cách xứng đáng."],
+[3,9,"Mười Tiền","Ten of Pentacles","thịnh vượng, gia sản, lâu bền","Nền tảng vững cho bạn và người thân.","Lục đục vì tiền, nền chưa chắc.","Nghĩ cho đường dài."],
+[3,10,"Tiểu Đồng Tiền","Page of Pentacles","học hỏi, mục tiêu, tin tốt","Một khoá học hay đề nghị thực tế đáng nhận.","Lơ đãng, thiếu thực tế.","Đặt mục tiêu cụ thể."],
+[3,11,"Hiệp Sĩ Tiền","Knight of Pentacles","kiên trì, đáng tin, đều đặn","Chậm mà chắc sẽ tới.","Trì trệ, ngại đổi.","Giữ nhịp, thêm chút mới."],
+[3,12,"Hoàng Hậu Tiền","Queen of Pentacles","chu đáo, thực tế, ấm no","Bạn vun vén tốt cả việc lẫn nhà.","Lo toan quá, quên mình.","Chăm sức khoẻ và túi tiền cùng lúc."],
+[3,13,"Vua Tiền","King of Pentacles","thành đạt, vững chãi, quản lý","Làm chủ tài chính, đáng để người khác dựa vào.","Tham, đặt tiền lên trên hết.","Xây thứ bền thay vì khoe."]];
+M.forEach(([s,r,vn,en,k,u,v,a])=>D.push([R[r],en,vn,k,u,v,a,r<10?PIPS[r].map(([x,y])=>at(s,x,y,r?(r<3?1.1:.85):2.6)).join(""):COURT[r-10]+at(s,50,64,2.4)]));
+// Luận thêm theo thứ tự D: [tình cảm, công việc, tình cảm (ngược), công việc (ngược)]
+const X=[["Độc thân dễ gặp người khiến bạn muốn thử điều mới; có đôi thì nên làm mới cách bên nhau.","Hợp để bắt đầu việc mới, đổi hướng, dù chưa đủ kinh nghiệm.","Cảm xúc nhất thời dễ dẫn tới hứa hẹn mà không giữ được.","Đừng liều tiền hay nghỉ việc khi chưa có đường lui."],
+["Bạn chủ động thì chuyện tiến triển rõ; lời nói của bạn đang có sức hút.","Thuyết trình, thương lượng, khởi nghiệp đều thuận.","Coi chừng lời ngọt thiếu hành động, kể cả từ chính bạn.","Nhiều việc dở dang, và nên đọc kỹ mọi lời chào mời."],
+["Tình cảm âm thầm, nhiều điều chưa nói; quan sát hơn là ép hỏi.","Giữ kín kế hoạch thêm một thời gian và nghiên cứu kỹ.","Khoảng cách hoặc giấu giếm làm hai người đoán mò.","Bạn bỏ qua chi tiết mà trực giác đã báo."],
+["Quan hệ ấm áp, có thể bàn chuyện gắn bó lâu dài hoặc gia đình.","Việc sáng tạo, chăm sóc, làm đẹp phát triển tốt.","Một người cho quá nhiều, người kia quen nhận.","Cạn ý tưởng; cần nghỉ và nạp lại."],
+["Mối quan hệ cần cam kết và sự rõ ràng.","Thuận cho quản lý, lập quy trình, đàm phán với cấp trên.","Áp đặt khiến người kia muốn lùi.","Va chạm với sếp hoặc thiếu kỷ luật làm chậm tiến độ."],
+["Hướng tới sự nghiêm túc, ra mắt gia đình, giữ lời hứa.","Học thêm chứng chỉ, làm với tổ chức lớn có lợi.","Kỳ vọng của người ngoài đè lên chuyện hai người.","Quy định cũ gò bó; đề xuất cách mới có lý lẽ."],
+["Sự hút nhau mạnh và chân thành; một quyết định quan trọng đang tới.","Hợp tác ăn ý, chọn việc đúng giá trị của mình.","Bất đồng cốt lõi hoặc lòng đang chia hai.","Đối tác lệch mục tiêu; thoả thuận lại cho rõ."],
+["Cùng đi một hướng thì vượt được khoảng cách và trở ngại.","Có đà thăng tiến nếu bạn tập trung một đích.","Tranh phần thắng làm cả hai mệt.","Làm dàn trải, thiếu kế hoạch nên hụt hơi."],
+["Kiên nhẫn và bao dung giúp tình cảm sâu hơn.","Xử lý được người khó tính hay việc căng bằng sự bình tĩnh.","Bất an khiến bạn kiểm soát hoặc nhẫn nhịn quá.","Tự ti làm bạn không dám nhận việc đáng nhận."],
+["Một khoảng riêng để hiểu mình cần gì ở người kia.","Làm sâu chuyên môn, tìm người cố vấn.","Im lặng kéo dài tạo cảm giác bị bỏ rơi.","Tách khỏi nhóm quá lâu, lỡ thông tin."],
+["Duyên đến bất ngờ hoặc quan hệ sang giai đoạn mới.","Cơ hội xoay chuyển; nắm sớm.","Chuyện cũ lặp lại nếu cách cư xử không đổi.","Biến động ngoài ý muốn; giữ quỹ dự phòng."],
+["Cần công bằng và nói thật với nhau.","Hợp đồng, giấy tờ, đánh giá sẽ phân minh.","Một bên chịu thiệt mà chưa được lắng nghe.","Kiểm lại điều khoản và nhận lỗi nếu có."],
+["Tạm chưa ép kết quả; hiểu góc của người kia.","Dự án chững lại để bạn nghĩ lại cách làm.","Chờ mãi một người không đổi.","Trì hoãn thành thói quen; chốt hạn cho mình."],
+["Quan hệ lột xác, hoặc một mối cũ khép lại.","Đổi việc, đổi vai trò mở đường mới.","Níu kéo làm cả hai đau lâu hơn.","Bám cách làm lỗi thời dễ tụt lại."],
+["Hoà hợp dần nhờ nhường nhau vừa phải.","Phối hợp tốt, tiến đều, tiền bạc cân đối.","Lúc quá nồng lúc quá lạnh.","Ôm đồm, thức khuya, chi vượt tay."],
+["Sức hút mạnh nhưng coi chừng ghen tuông, lệ thuộc.","Làm vì tiền hay sợ hãi đang bào mòn bạn.","Bạn bắt đầu thoát khỏi một mối độc hại.","Cai được thói quen xấu, lấy lại quyền chọn."],
+["Sự thật bật ra, buộc hai người nhìn thẳng.","Tái cơ cấu hay tin bất ngờ; giữ bình tĩnh.","Mâu thuẫn âm ỉ, né chỉ làm nó lớn.","Dấu hiệu rủi ro đã có; sửa sớm."],
+["Niềm tin trở lại, có người hợp để chữa lành.","Ý tưởng được ủng hộ, hướng dài hạn sáng.","Sợ thất vọng nên không dám mở lòng.","Mất động lực; chia mục tiêu nhỏ lại."],
+["Nhiều suy đoán và bất an; hỏi thẳng thay vì tưởng tượng.","Thông tin mập mờ, chưa nên ký vội.","Hiểu lầm được làm rõ.","Chuyện khuất tất lộ ra, bạn thấy đường đi."],
+["Yêu đương vui, cởi mở, có tin mừng.","Thành tích nổi bật, dễ được khen thưởng.","Vẫn vui nhưng một người cần được quan tâm hơn.","Kết quả đến chậm hơn kỳ vọng."],
+["Nói chuyện lại để tha thứ, hoặc người cũ liên hệ.","Đánh giá lại sự nghiệp, theo điều mình muốn làm.","Cứ nhắc lỗi cũ của nhau.","Chần chừ vì sợ sai nên lỡ dịp."],
+["Quan hệ trọn vẹn, có thể bước sang cột mốc lớn.","Hoàn thành dự án, mở ra thị trường hay nơi xa.","Còn một câu chuyện chưa nói cho xong.","Gần xong mà bỏ lửng; dồn sức đoạn cuối."],
+["Tia lửa mới, hấp dẫn rõ.","Dự án mới đáng khởi động.","Hứng thú nguội nhanh.","Thiếu động lực để bắt đầu."],
+["Đang cân nhắc tiến xa hay giữ nguyên.","Lập kế hoạch mở rộng.","Sợ đổi nên giữ mối quan hệ lưng chừng.","Do dự làm mất lợi thế."],
+["Triển vọng tốt, kể cả yêu xa.","Hợp tác xa, đơn hàng đầu tiên có tín hiệu.","Chờ đợi mà không thấy hồi âm.","Chậm tiến độ; cần phương án phụ."],
+["Tin vui đôi lứa, đính hôn, dọn về chung.","Đạt mốc, cả nhóm ăn mừng.","Lục đục chuyện nhà hai bên.","Môi trường làm việc thiếu gắn kết."],
+["Cãi vặt vì ai cũng muốn đúng.","Đua tranh gay gắt, cần nổi bật bằng chất lượng.","Làm hoà, bớt hơn thua.","Căng thẳng nội bộ lắng xuống."],
+["Được tỏ tình hoặc tự hào về nhau.","Thăng chức, thắng thầu.","Cần được chú ý mà quên lắng nghe.","Công sức chưa được ghi tên."],
+["Bảo vệ tình cảm trước lời ra vào.","Giữ vị trí trước đối thủ.","Mệt vì lúc nào cũng phải giải thích.","Bị lấn việc mà ngại lên tiếng."],
+["Nhắn tin dồn dập, tiến nhanh.","Việc chạy nhanh, đi công tác.","Vội vàng dễ hiểu sai ý.","Thư từ, tiến độ bị kẹt."],
+["Còn tổn thương cũ nên dè chừng.","Gắng nốt đoạn cuối của dự án.","Dựng tường quá cao.","Quá sức; xin hỗ trợ."],
+["Trách nhiệm làm tình yêu nặng nề.","Khối lượng quá lớn.","Bắt đầu chia sẻ được gánh.","Giao việc, thoát cảnh ôm hết."],
+["Lời làm quen, tin nhắn thú vị.","Cơ hội học hỏi mới.","Thả thính rồi bỏ lửng.","Tin chưa xác thực, ý tưởng non."],
+["Nồng nhiệt, theo đuổi táo bạo.","Xông xáo, đổi môi trường.","Đến nhanh đi nhanh.","Làm ẩu, bỏ ngang."],
+["Bạn cuốn hút và chủ động.","Dẫn dắt nhóm bằng năng lượng tích cực.","Ghen tuông, muốn là trung tâm.","Mất tự tin, dễ cáu."],
+["Người yêu chững chạc, dám bảo vệ.","Thời điểm đứng ra làm chủ.","Áp đặt ý mình.","Quản lý nóng vội làm mất người."],
+["Rung động mới, mở lòng.","Công việc đem lại cảm hứng.","Khép tim, khó nói ra.","Chán việc, thấy trống."],
+["Đôi bên đáp lại nhau.","Bắt tay đối tác hợp ý.","Lệch nhịp, giận dỗi.","Hợp tác trục trặc."],
+["Gặp người qua bạn bè.","Đồng đội hỗ trợ vui vẻ.","Người thứ ba hoặc lời đồn.","Tiệc tùng, tán gẫu làm lơ việc."],
+["Nhàm chán, không để ý điều tốt trước mắt.","Thiếu hứng, bỏ qua đề nghị.","Quan tâm nhau trở lại.","Nhận việc mới với tinh thần khác."],
+["Buồn vì chia xa hay thất vọng.","Một thất bại cần rút bài học.","Tha thứ và đi tiếp.","Gỡ lại được phần đã mất."],
+["Người cũ, bạn thời xưa.","Quay lại nơi hay nghề cũ.","So người mới với người cũ.","Cách cũ không còn hợp."],
+["Mơ về người lý tưởng, nhiều mối mập mờ.","Quá nhiều phương án.","Nhìn người đúng như họ là.","Chốt được một hướng."],
+["Lòng đã muốn rời hoặc cần ý nghĩa sâu hơn.","Nghĩ đến nghỉ việc tìm điều đáng làm.","Ở lại vì sợ cô đơn.","Chán mà chưa dám đi."],
+["Thoả lòng, được cưng chiều.","Đạt điều mong, thu nhập dễ chịu.","Đòi hỏi mãi không đủ.","Tự mãn, ngừng cố gắng."],
+["Mái ấm, đồng lòng lâu dài.","Môi trường như gia đình.","Bề ngoài êm, bên trong xa cách.","Nhóm mất hoà khí."],
+["Lời bày tỏ ngây ngô đáng yêu.","Ý tưởng sáng tạo, tin vui.","Giận hờn trẻ con.","Mơ mộng, quên hạn."],
+["Lời tỏ tình, hẹn hò lãng mạn.","Nhận lời mời hợp sở thích.","Hứa nhiều làm ít.","Đề nghị nghe hay mà rỗng."],
+["Thấu hiểu, dịu dàng.","Hợp việc tư vấn, chăm sóc.","Dễ tủi, phụ thuộc cảm xúc.","Mang chuyện buồn vào việc."],
+["Người chín chắn, biết lắng nghe.","Giữ hoà khí, cố vấn tốt.","Lạnh nhạt hoặc dùng cảm xúc để ép.","Quyết theo tâm trạng."],
+["Nói chuyện thẳng, hiểu rõ lòng nhau.","Ý tưởng sắc bén, giải được vấn đề.","Lời nặng khi nóng.","Thông tin sai, lập luận rối."],
+["Chưa dám chọn hay nói ra.","Kẹt giữa hai phương án.","Điều giấu kín lộ ra.","Buộc phải chốt."],
+["Tổn thương, thất vọng cần chữa.","Bị phê bình hay mất cơ hội.","Nguôi dần, bớt trách.","Hồi lại sau cú vấp."],
+["Cần khoảng nghỉ để nguội lại.","Nghỉ phép, tránh kiệt sức.","Xa nhau mà lòng không yên.","Quay lại việc khi chưa đủ sức."],
+["Cãi thắng nhưng xa lòng.","Đấu đá, cạnh tranh xấu.","Xin lỗi và làm hoà.","Gỡ mâu thuẫn, rút khỏi cuộc chơi xấu."],
+["Vượt sóng gió, tìm bình yên.","Chuyển bộ phận hay nơi làm.","Chuyện cũ cứ theo.","Muốn đi mà còn vướng."],
+["Có điều chưa thành thật.","Giữ kỹ ý tưởng, coi chừng gian lận.","Thú nhận, minh bạch lại.","Sai sót bị phát hiện."],
+["Thấy bị trói mà không dám nói.","Tưởng hết cách.","Dám đặt ranh giới.","Thấy lối thoát."],
+["Lo bị bỏ, nghĩ quá nhiều.","Áp lực làm mất ngủ.","Nói ra được nên nhẹ lòng.","Nỗi sợ bớt dần."],
+["Một mối đã cạn.","Dự án dừng hẳn.","Học cách yêu lại.","Gầy dựng lại từ đầu."],
+["Tò mò, dò ý nhau.","Thu thập thông tin, học nhanh.","Soi điện thoại, nghi ngờ.","Lỡ lời, tin đồn."],
+["Thẳng và nhanh, đôi khi gắt.","Quyết đoán, giành việc.","Nổi nóng, nói lời khó rút.","Vội ra quyết định sai."],
+["Cần tôn trọng khoảng riêng.","Đánh giá khách quan, viết lách tốt.","Khép kín, chỉ trích.","Khắt khe làm mất lòng."],
+["Yêu bằng lý trí, rõ ràng.","Luật, phân tích, quản lý thuận.","Lạnh lùng, lấn át.","Lạm quyền, cứng nhắc."],
+["Mối quan hệ có nền thực tế.","Việc mới, khoản thu mới.","Tính toán làm mất lãng mạn.","Hụt cơ hội, rà lại chi tiêu."],
+["Cân giữa yêu và bận.","Làm hai việc, xoay dòng tiền.","Bỏ bê nhau.","Trễ hạn, nợ chồng nợ."],
+["Cùng xây dựng, góp sức.","Tay nghề được công nhận.","Một người làm, một người đứng nhìn.","Nhóm rời rạc."],
+["Giữ khư khư, ngại mở lòng.","Ổn định, tiết kiệm.","Bớt kiểm soát hoặc buông lỏng quá.","Tiêu quá tay."],
+["Cảm giác bị ra rìa.","Khó khăn tài chính, tìm trợ giúp.","Ấm lại sau lạnh nhạt.","Có việc hay nguồn thu trở lại."],
+["Cho nhận hài hoà.","Được đầu tư, tăng lương.","Quan hệ lệch vai.","Vay mượn rắc rối."],
+["Chậm mà bền.","Chờ lãi, chờ kết quả.","Mất kiên nhẫn.","Đầu tư kém hiệu quả."],
+["Quan tâm bằng việc làm.","Học nghề, lên tay.","Mải việc quên người.","Làm cẩu thả, chán."],
+["Tự đủ đầy nên yêu thong dong.","Thành quả riêng, thu nhập tốt.","Chọn người vì vật chất.","Tiền không đi cùng niềm vui."],
+["Gắn bó lâu, gia đình ủng hộ.","Tài sản, việc ổn định.","Mâu thuẫn tiền trong nhà.","Rủi ro tài chính dài hạn."],
+["Người nghiêm túc, bắt đầu chậm.","Học bổng, việc thực tập.","Hời hợt.","Mất tập trung."],
+["Đáng tin, thuỷ chung.","Bền bỉ được tin giao.","Nhạt vì lặp lại.","Dậm chân."],
+["Chăm lo ấm áp.","Quản tiền khéo, làm tại nhà thuận.","Lo vật chất quên cảm xúc.","Mất cân bằng việc và nhà."],
+["Cho người kia cảm giác an toàn.","Kinh doanh phát đạt.","Dùng tiền thay quan tâm.","Tham lợi trước mắt."]];
+const POS={"Thông điệp":"Đây là năng lượng chính của ngày hôm nay.","Quá khứ":"Ở vị trí quá khứ, lá này nói về gốc rễ đã đưa bạn đến đây.","Hiện tại":"Ở vị trí hiện tại, lá này cho thấy điều đang chi phối bạn lúc này.","Tương lai":"Ở vị trí tương lai, đây là hướng mọi việc dễ đi tới nếu bạn giữ cách làm hiện giờ.","Bạn":"Lá này phản ánh tâm thế của chính bạn.","Người ấy":"Lá này gợi ý tâm thế của người ấy, hãy đọc như một góc nhìn chứ đừng coi là chắc chắn.","Mối quan hệ":"Lá này mô tả điều đang diễn ra giữa hai người.","Tình hình":"Lá này tả bối cảnh công việc hiện tại.","Thử thách":"Ở vị trí thử thách, hãy xem lá này là điều bạn cần vượt qua hoặc học cách dùng cho đúng.","Hướng đi":"Lá này gợi ý cách tiến tiếp."};
+const ELEM=["Chất Gậy thuộc hành Lửa, nói về đam mê, hành động và sáng tạo.","Chất Cốc thuộc hành Nước, nói về cảm xúc, tình yêu và các mối quan hệ.","Chất Kiếm thuộc hành Khí, nói về suy nghĩ, lời nói và xung đột.","Chất Tiền thuộc hành Đất, nói về tiền bạc, công việc và sức khoẻ."];
+const group=i=>i<22?"Đây là lá Ẩn Chính, thường chỉ một bài học lớn, đáng để bạn suy ngẫm kỹ.":ELEM[Math.floor((i-22)/14)];
+// các đoạn lời giải của một lá
+function detail(card,pos){const d=D[card.i],x=X[card.i],o=card.rev?2:0;return [
+ ["Tổng quan",`${POS[pos]} ${card.rev?d[5]:d[4]}`],
+ ["Tình cảm",x[o]],["Công việc và tiền bạc",x[o+1]],
+ ["Về lá bài",`${group(card.i)} ${card.rev?"Lá ngược thường cho thấy năng lượng của lá đang bị chặn, quá đà hoặc quay vào bên trong. Khi xuôi, lá mang ý: "+d[4]:"Lá xuôi cho thấy năng lượng này đang vận hành khá thông suốt. Điều cần để ý là mặt trái: "+d[5]}`],
+ ["Lời khuyên",d[6]],
+ ["Câu hỏi tự soi",`Trong chuyện bạn đang nghĩ tới, “${d[3].split(", ")[0]}” đang xuất hiện ở đâu?`]]}
+const S={
+ "1":["Một lá hôm nay",["Thông điệp"]],
+ "3":["Quá khứ · Hiện tại · Tương lai",["Quá khứ","Hiện tại","Tương lai"]],
+ "love":["Tình yêu",["Bạn","Người ấy","Mối quan hệ"]],
+ "work":["Công việc",["Tình hình","Thử thách","Hướng đi"]]
+};
+const $=id=>document.getElementById(id);
+let key="3",deck=[],drawn=[];
+function rand(n){const a=new Uint32Array(1);crypto.getRandomValues(a);return a[0]%n}
+function el(tag,cls,html){const e=document.createElement(tag);if(cls)e.className=cls;if(html!=null)e.innerHTML=html;return e}
+function reset(){
+  deck=D.map((_,i)=>({i,rev:rand(100)<30}));
+  for(let i=deck.length-1;i>0;i--){const j=rand(i+1);[deck[i],deck[j]]=[deck[j],deck[i]]}
+  drawn=[];$("reading").replaceChildren();
+  $("slots").replaceChildren(...S[key][1].map(n=>el("div","slot",`<b>${n}</b><div class="card"><div class="empty"></div></div>`)));
+  $("fan").hidden=false;
+  $("fan").replaceChildren(...deck.map((card,n)=>{const b=el("button","pick");b.setAttribute("aria-label","Lá úp số "+(n+1));b.onclick=()=>pick(card,b);return b}));
+  hint();
+}
+function hint(){const left=S[key][1].length-drawn.length;$("hint").textContent=left?`Chọn thêm ${left} lá từ bộ bài bên dưới.`:"Bài đã mở. Kéo xuống để đọc lời giải."}
+function pick(card,btn){
+  const pos=S[key][1];if(drawn.length>=pos.length)return;
+  btn.disabled=true;
+  const at=drawn.push(card)-1, d=D[card.i];
+  const holder=$("slots").children[at].querySelector(".card");
+  holder.innerHTML=`<div class="inner"><div class="back"></div><div class="face"><div class="art${card.rev?" rev":""}"><span class="num">${d[0]}</span><svg viewBox="0 0 100 100" aria-hidden="true">${d[7]}</svg><span>${d[2]}</span></div></div></div>`;
+  const inner=holder.firstChild;inner.getBoundingClientRect();inner.classList.add("flip");
+  const a=el("article",null,`<small>${pos[at]}</small><h2>${d[2]} (${d[1]})${card.rev?", lá ngược":""}</h2><small>Từ khoá: ${d[3]}</small>${detail(card,pos[at]).map(([h,t])=>`<h3>${h}</h3><p>${t}</p>`).join("")}`);
+  $("reading").append(a);
+  hint();
+  if(drawn.length===pos.length){$("fan").hidden=true;finish()}
+}
+function finish(){
+  const q=$("q").value.trim(), revs=drawn.filter(x=>x.rev).length;
+  const sum=el("article");
+  const h=el("h2",null,"Tổng kết");
+  const t=el("p");t.textContent=(q?`Với câu hỏi “${q}”: `:"")+(drawn.length===1?"hãy mang theo lời khuyên này trong hôm nay.":revs>=2?"nhiều lá ngược cho thấy có điều còn vướng bên trong. Gỡ nó trước rồi hãy tiến.":revs===1?"đường đi khá thông, chỉ có một điểm cần để tâm ở lá ngược.":"các lá đều xuôi, năng lượng đang thuận. Hãy chủ động hơn.");
+  const b=el("button",null,"Chép lời giải");b.style.alignSelf="start";
+  b.onclick=()=>{const text=(q?q+"\n\n":"")+drawn.map((x,i)=>{const d=D[x.i];return `${S[key][1][i]}: ${d[2]}${x.rev?" (ngược)":""}\n`+detail(x,S[key][1][i]).map(([h,t])=>h+": "+t).join("\n")}).join("\n\n");
+    const fail=()=>{const r=document.createRange();r.selectNodeContents($("reading"));getSelection().removeAllRanges();getSelection().addRange(r);b.textContent="Đã bôi đen, hãy bấm sao chép"};
+    navigator.clipboard?navigator.clipboard.writeText(text).then(()=>b.textContent="Đã chép",fail):fail()};
+  t.textContent=t.textContent.charAt(0).toUpperCase()+t.textContent.slice(1);
+  sum.append(h,t,b);$("reading").append(sum);
+}
+Object.entries(S).forEach(([k,v])=>{const b=el("button",null,v[0]);b.setAttribute("aria-pressed",k===key);b.onclick=()=>{key=k;[...$("spreads").children].forEach(x=>x.setAttribute("aria-pressed",x===b));reset()};$("spreads").append(b)});
+$("shuffle").onclick=reset;
+reset();
+</script>
+
+<script>if("serviceWorker" in navigator&&location.protocol.startsWith("http"))navigator.serviceWorker.register("sw.js");</script>
+</body></html>
